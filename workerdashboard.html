@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineSafe Companion – Worker Dashboard</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    <style>
+        /* --- VARIABLES (Matching Admin Dashboard) --- */
+        :root {
+            --primary-gold: #FFC107;
+            --dark-bg: #1A1A1A;
+            --text-light: #E0E0E0;
+            --card-bg: #2C2C2C;
+            --critical-red: #E74C3C;
+            --safe-green: #2ECC71;
+            --warning-amber: #F39C12;
+            --section-padding: 25px;
+        }
+
+        /* --- BASE STYLES --- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* --- HEADER & NAVIGATION --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px var(--section-padding);
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        .header h1 {
+            font-size: 1.5em;
+            color: var(--primary-gold);
+            margin: 0;
+        }
+        .header-info {
+            font-size: 0.9em;
+        }
+        .main-grid {
+            padding: 20px;
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1fr; /* Mobile first */
+        }
+        @media (min-width: 768px) {
+            .main-grid {
+                grid-template-columns: 2fr 1fr; /* Desktop: Tasks/Training on left, Status/Actions on right */
+            }
+        }
+        .card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .section-title {
+            color: var(--primary-gold);
+            border-bottom: 2px solid var(--card-bg);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        /* --- 1. PERSONAL STATUS CARD --- */
+        .status-card {
+            text-align: center;
+            padding: 30px 20px;
+            transition: 0.3s;
+        }
+        .status-card.safe {
+            border: 3px solid var(--safe-green);
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+        }
+        .status-card.warning {
+            border: 3px solid var(--warning-amber);
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+        }
+        .status-card .status-icon {
+            font-size: 5em;
+            margin-bottom: 10px;
+        }
+        .status-card .status-text {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin: 5px 0 15px 0;
+        }
+        .status-card .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-top: 1px solid #3A3A3A;
+            font-size: 0.9em;
+        }
+
+        /* --- 2. DAILY CHECKLIST --- */
+        .checklist-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #3A3A3A;
+        }
+        .checklist-item.done {
+            color: var(--safe-green);
+        }
+        .checklist-item.pending {
+            color: var(--warning-amber);
+        }
+
+        /* --- 3. QUICK ACTIONS --- */
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .action-button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            line-height: 1.2;
+        }
+        .action-button .material-icons-outlined {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+        .report-hazard {
+            background-color: var(--critical-red);
+            color: white;
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.4);
+        }
+        .training-video {
+            background-color: #3498DB;
+            color: white;
+        }
+        .start-checklist {
+            background-color: var(--primary-gold);
+            color: var(--dark-bg);
+            box-shadow: 0 4px 10px rgba(255, 193, 7, 0.4);
+        }
+        .action-button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* --- 4. TRAINING & ALERTS --- */
+        .training-content {
+            margin-top: 15px;
+        }
+        .training-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed #3A3A3A;
+        }
+        .training-item:last-child {
+            border-bottom: none;
+        }
+        .alert-panel {
+            background-color: #331A1A; /* Dark Reddish BG */
+            border-left: 5px solid var(--critical-red);
+            padding: 15px;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <h1>Worker Dashboard: John Smith (ID: M408)</h1>
+    <div class="header-info">
+        Role: Miner | Section: B-Tunnel 3
+    </div>
+</header>
+
+<div class="main-grid">
+
+    <div class="left-column">
+        
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="section-title">Daily Safety Checklist & Compliance</div>
+            
+            <div class="checklist-item done">
+                <span>PPE Verification (Helmet, Lamp, Respirator)</span>
+                <span class="material-icons-outlined">check_circle</span>
+            </div>
+            <div class="checklist-item pending">
+                <span>Pre-Shift Equipment Inspection (LHD)</span>
+                <span class="material-icons-outlined">schedule</span>
+            </div>
+            <div class="checklist-item done">
+                <span>Tool Inventory Check</span>
+                <span class="material-icons-outlined">check_circle</span>
+            </div>
+            <div class="checklist-item done">
+                <span>Review of Shift Safety Briefing</span>
+                <span class="material-icons-outlined">check_circle</span>
+            </div>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <button class="action-button start-checklist" style="width: 80%; padding: 12px; font-size: 1em;">
+                    <span class="material-icons-outlined" style="margin-right: 10px; font-size: 1.5em;">edit_note</span>
+                    Start Next Checklist Item
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">Mandatory Training & Updates</div>
+            
+            <div class="training-content">
+                <div class="training-item">
+                    <strong>Video of the Day:</strong> **Roof Bolting Procedure** <p style="margin: 5px 0 0 0; color: var(--warning-amber);">Status: Required (Due 15:00)</p>
+                </div>
+                <div class="training-item">
+                    <strong>Your Compliance Score:</strong> <span style="font-size: 1.2em; color: var(--safe-green);">98%</span> 
+                    <p style="margin: 5px 0 0 0; color: #888;">Completed 15/16 Monthly Modules</p>
+                </div>
+                <div class="training-item">
+                    <strong>Next Recertification:</strong> **First Aid** (12 days left)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-column">
+        
+        <div class="status-card safe" id="statusCard" style="margin-bottom: 20px;">
+            <span class="material-icons-outlined status-icon" id="statusIcon" style="color: var(--safe-green);">health_and_safety</span>
+            <div class="status-text" id="statusText" style="color: var(--safe-green);">STATUS: SAFE</div>
+            
+            <div class="detail-row">
+                <span>Current Location:</span>
+                <strong id="currentLocation">B-Tunnel 3 (GPS: X-12.5, Y-45.8)</strong>
+            </div>
+            <div class="detail-row">
+                <span>Time on Shift:</span>
+                <strong id="timeOnShift">04:35 Hours</strong>
+            </div>
+            <div class="detail-row">
+                <span>Current Air Quality:</span>
+                <strong id="airQuality">Good (Methane: 0.1%)</strong>
+            </div>
+        </div>
+
+        <div class="alert-panel" id="alertPanel">
+            <p id="alertMessage">📢 **Broadcast Alert:** Supervisor D. Singh reporting to Section C.</p>
+        </div>
+        
+        <div class="section-title">Quick Actions</div>
+        <div class="quick-actions-grid">
+            <button class="action-button report-hazard">
+                <span class="material-icons-outlined">warning</span>
+                Report New Hazard
+            </button>
+            <button class="action-button training-video">
+                <span class="material-icons-outlined">live_tv</span>
+                Watch Training Video
+            </button>
+            <button class="action-button" style="background-color: #7F8C8D; color: white;">
+                <span class="material-icons-outlined">history</span>
+                View My Reports
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ===============================================
+    // --- REAL-TIME WORKER SIMULATION LOGIC ---
+    // ===============================================
+
+    const statusCard = document.getElementById('statusCard');
+    const statusIcon = document.getElementById('statusIcon');
+    const statusText = document.getElementById('statusText');
+    const currentLocation = document.getElementById('currentLocation');
+    const timeOnShift = document.getElementById('timeOnShift');
+    const airQuality = document.getElementById('airQuality');
+    const alertMessage = document.getElementById('alertMessage');
+    
+    // Initial Time (in minutes)
+    let minutesOnShift = 275; // 4 hours 35 minutes
+
+    const locations = [
+        "B-Tunnel 3 (X-12.5, Y-45.8)", 
+        "C-Drift 1 (X-8.2, Y-50.1)", 
+        "Main Shaft 2 (X-1.0, Y-0.5)",
+        "Ventilation Area (X-15.0, Y-20.3)"
+    ];
+
+    const airQualities = [
+        { status: "Good", methane: "0.1%" },
+        { status: "Good", methane: "0.2%" },
+        { status: "Fair", methane: "0.5%" },
+        { status: "Warning", methane: "1.2%" }
+    ];
+
+    const alerts = [
+        "📢 **Broadcast Alert:** Supervisor D. Singh reporting to Section C.",
+        "⚠️ **Safety Notice:** Increased water seepage reported in North Tunnel.",
+        "🔥 **Emergency Drill:** Commence ventilation check procedure.",
+        "✅ **System Message:** Battery on lamp verified at 95% charge.",
+        "📢 **Broadcast Alert:** Shift change countdown: 1 hour remaining."
+    ];
+
+    function formatTime(totalMinutes) {
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} Hours`;
+    }
+
+    function simulateWorkerStatusUpdate() {
+        // --- 1. Update Time on Shift ---
+        minutesOnShift += 5; // Simulate 5 minutes passing
+        timeOnShift.textContent = formatTime(minutesOnShift);
+
+        // --- 2. Simulate Location/Sensor Data ---
+        const newLocation = locations[Math.floor(Math.random() * locations.length)];
+        const newAir = airQualities[Math.floor(Math.random() * airQualities.length)];
+        
+        currentLocation.textContent = newLocation;
+        airQuality.textContent = `${newAir.status} (Methane: ${newAir.methane})`;
+        
+        // --- 3. Update Visual Status based on air quality ---
+        statusCard.className = 'status-card'; // Reset classes
+        statusIcon.style.color = 'var(--safe-green)';
+        statusText.style.color = 'var(--safe-green)';
+        statusText.textContent = 'STATUS: SAFE';
+
+        if (newAir.status === "Fair") {
+            statusCard.classList.add('warning');
+            statusIcon.style.color = 'var(--warning-amber)';
+            statusText.style.color = 'var(--warning-amber)';
+            statusText.textContent = 'STATUS: ATTENTION';
+        } else if (newAir.status === "Warning") {
+            statusCard.classList.add('warning');
+            statusIcon.style.color = 'var(--critical-red)';
+            statusText.style.color = 'var(--critical-red)';
+            statusText.textContent = 'STATUS: CRITICAL';
+        } else {
+            statusCard.classList.add('safe');
+        }
+
+        // --- 4. Simulate Broadcast Alerts ---
+        if (Math.random() > 0.4) { // Update alert 60% of the time
+            const newAlert = alerts[Math.floor(Math.random() * alerts.length)];
+            alertMessage.innerHTML = newAlert;
+            
+            // Flash the alert panel border red briefly for critical alerts
+            if (newAlert.includes("Emergency") || newAlert.includes("Notice")) {
+                const panel = document.getElementById('alertPanel');
+                panel.style.borderLeftColor = 'var(--critical-red)';
+                setTimeout(() => { panel.style.borderLeftColor = 'var(--critical-red)'; }, 100);
+            }
+        }
+    }
+
+    // Run the simulation update every 5 seconds
+    setInterval(simulateWorkerStatusUpdate, 5000); 
+</script>
+
+</body>
+</html>

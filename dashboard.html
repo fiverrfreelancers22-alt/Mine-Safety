@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mine Safety Companion – Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* --- VARIABLES --- */
+    :root {
+      --primary-gold: #FFC107;
+      --dark-bg: #1A1A1A;
+      --text-light: #E0E0E0;
+      --card-bg: #2C2C2C;
+      --critical-red: #E74C3C;
+      --warning-amber: #F39C12;
+      --safe-green: #2ECC71;
+      --section-padding: 25px;
+    }
+
+    /* --- BASE STYLES --- */
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--dark-bg);
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* --- HEADER --- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px var(--section-padding);
+      background-color: var(--card-bg);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+    .logo-title {
+      display: flex;
+      align-items: center;
+      font-size: 1.5em;
+      font-weight: 700;
+      color: var(--primary-gold);
+    }
+    .header-controls {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .toggle-button {
+      padding: 8px 15px;
+      border: 1px solid var(--primary-gold);
+      border-radius: 5px;
+      background: none;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .toggle-button:hover, .toggle-button.active {
+      background-color: var(--primary-gold);
+      color: var(--dark-bg);
+    }
+    .nav-link {
+        text-decoration: none;
+        color: var(--text-light);
+        padding: 8px 15px;
+        border: 1px solid var(--primary-gold);
+        border-radius: 5px;
+        transition: 0.2s;
+    }
+    .nav-link:hover {
+        background-color: var(--primary-gold);
+        color: var(--dark-bg);
+    }
+
+
+    /* --- MAIN LAYOUT --- */
+    .main-content {
+      padding: 20px;
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 1024px) {
+      .main-content {
+        grid-template-columns: 3fr 1fr;
+      }
+    }
+
+    /* --- DASHBOARD SECTIONS --- */
+    .section-title {
+      color: var(--primary-gold);
+      border-bottom: 2px solid var(--card-bg);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      font-size: 1.4em;
+      grid-column: 1 / -1;
+    }
+    .card {
+      background-color: var(--card-bg);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+
+    /* --- 2. KEY METRICS (HERO CARDS) --- */
+    .metrics-grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      margin-bottom: 20px;
+      grid-column: 1 / -1;
+    }
+    .metric-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-radius: 10px;
+      color: white;
+      transition: transform 0.3s;
+    }
+    .metric-card:hover {
+      transform: translateY(-5px);
+    }
+    .metric-card .value {
+      font-size: 2.5em;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .metric-card .label {
+      font-size: 0.8em;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+    .metric-card .icon {
+      font-size: 3.5em;
+      opacity: 0.7;
+    }
+
+    /* Card Color-Coding */
+    .metric-card.critical { background-color: var(--critical-red); }
+    .metric-card.warning { background-color: var(--warning-amber); }
+    .metric-card.safe { background-color: var(--safe-green); }
+    .metric-card.info { background-color: #3498DB; }
+    .metric-card.neutral { background-color: #7F8C8D; }
+    
+    /* --- 3. HAZARD REPORTS SECTION --- */
+    .hazard-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 0.9em;
+    }
+    .hazard-table th, .hazard-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--card-bg);
+    }
+    .hazard-table th {
+      background-color: #3A3A3A;
+      color: var(--primary-gold);
+      text-transform: uppercase;
+    }
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 0.8em;
+      font-weight: 600;
+    }
+    .status-badge.high { background-color: var(--critical-red); }
+    .status-badge.medium { background-color: var(--warning-amber); }
+    .status-badge.low { background-color: var(--safe-green); }
+
+    /* --- 4. ANALYTICS & TRENDS --- */
+    .charts-grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 768px) {
+      .charts-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Chart Container (to ensure aspect ratio and responsiveness) */
+    .chart-container {
+        position: relative;
+        height: 250px;
+    }
+
+    /* --- 6. AI INSIGHTS & ALERTS --- */
+    .ai-alert {
+      background-color: #331A1A;
+      border-left: 5px solid var(--critical-red);
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    .ai-alert p {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    /* --- 7. QUICK ACTIONS / BUTTONS --- */
+    .quick-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .action-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .action-button .material-icons-outlined {
+      margin-right: 10px;
+    }
+    .action-button.primary {
+      background-color: var(--primary-gold);
+      color: var(--dark-bg);
+    }
+    .action-button.primary:hover {
+      background-color: #FFD700;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(255, 193, 7, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo-title">
+    <span class="material-icons-outlined" style="margin-right: 10px; font-size: 2em;">security</span>
+    Mine Safety Companion – Admin Dashboard
+  </div>
+  <div class="header-controls">
+    <div class="date-toggle">
+      <button class="toggle-button active">Today</button>
+      <button class="toggle-button">Week</button>
+      <button class="toggle-button">Month</button>
+    </div>
+    <select class="toggle-button" style="width: auto; padding: 7px;">
+      <option>Safety Officer</option>
+      <option>Mine Manager</option>
+      <option>DGMS Inspector</option>
+    </select>
+    <a href="monitor.html" class="nav-link">Live Monitor &raquo;</a>
+  </div>
+</header>
+
+<div class="main-content">
+
+  <div class="metrics-grid">
+    <div class="metric-card critical">
+      <div>
+        <div class="value" id="totalHazardsToday">08</div>
+        <div class="label">Total Hazards Reported Today</div>
+      </div>
+      <span class="material-icons-outlined icon">report_problem</span>
+    </div>
+    <div class="metric-card warning">
+      <div>
+        <div class="value">05</div>
+        <div class="label">Open Hazards Pending Action</div>
+      </div>
+      <span class="material-icons-outlined icon">build</span>
+    </div>
+    <div class="metric-card safe">
+      <div>
+        <div class="value">12</div>
+        <div class="label">Resolved Hazards (This Week)</div>
+      </div>
+      <span class="material-icons-outlined icon">check_circle</span>
+    </div>
+    <div class="metric-card info">
+      <div>
+        <div class="value">85%</div>
+        <div class="label">Safety Videos Viewed (Engagement)</div>
+      </div>
+      <span class="material-icons-outlined icon">ondemand_video</span>
+    </div>
+    <div class="metric-card neutral">
+      <div>
+        <div class="value">96%</div>
+        <div class="label">Workers Completing Daily Checklist</div>
+      </div>
+      <span class="material-icons-outlined icon">fact_check</span>
+    </div>
+  </div>
+
+  <div class="left-column">
+
+    <div class="section-title">AI Insights & Critical Alerts</div>
+    <div class="ai-alert card">
+      <p>⚠️ Conveyor entanglement hazards increased by 30% this week—recommend refresher training for conveyor operators.</p>
+    </div>
+
+    <div class="section-title">Open Hazard Reports (Last 24 Hrs)</div>
+    <div class="card">
+      <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+        <select class="toggle-button">
+          <option>Filter By Severity</option>
+          <option>High</option>
+          <option>Medium</option>
+        </select>
+        <select class="toggle-button">
+          <option>Filter By Location</option>
+          <option>Mine Level 3</option>
+          <option>Entrance Tunnel A</option>
+        </select>
+      </div>
+
+      <table class="hazard-table">
+        <thead>
+          <tr>
+            <th>Worker</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody id="hazardTableBody">
+          <tr>
+            <td>J. Doe</td>
+            <td>Roof Fall Risk</td>
+            <td>Level 3, Section B</td>
+            <td><span class="status-badge high">High</span></td>
+            <td>New</td>
+            <td>08:30 AM</td>
+          </tr>
+          <tr>
+            <td>A. Smith</td>
+            <td>Equipment Fault (Vent)</td>
+            <td>Main Shaft 1</td>
+            <td><span class="status-badge medium">Medium</span></td>
+            <td>Pending</td>
+            <td>11:15 AM</td>
+          </tr>
+          <tr>
+            <td>M. Khan</td>
+            <td>PPE Violation</td>
+            <td>Entrance Tunnel A</td>
+            <td><span class="status-badge low">Low</span></td>
+            <td>New</td>
+            <td>02:45 PM</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-title" style="margin-top: 20px;">Safety Analytics & Trends</div>
+    <div class="charts-grid">
+      <div class="card">
+        <h3>Hazards Reported per Week</h3>
+        <div class="chart-container"><canvas id="hazardsChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Hazard Distribution by Type</h3>
+        <div class="chart-container"><canvas id="distributionChart"></canvas></div>
+      </div>
+      <div class="card" style="grid-column: 1 / -1;">
+        <h3>Worker Compliance Rate</h3>
+        <div class="chart-container"><canvas id="complianceChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="right-column">
+
+    <div class="section-title">Quick Actions</div>
+    <div class="card quick-actions">
+      <button class="action-button primary">
+        <span class="material-icons-outlined">add_alert</span>
+        Broadcast Emergency Alert
+      </button>
+      <button class="action-button primary" style="background-color: #34495E; color: white;">
+        <span class="material-icons-outlined">note_add</span>
+        Create New Checklist
+      </button>
+      <button class="action-button primary" style="background-color: #27AE60; color: white;">
+        <span class="material-icons-outlined">upload_file</span>
+        Upload New Safety Video
+      </button>
+      <button class="action-button primary" style="background-color: #9B59B6; color: white;">
+        <span class="material-icons-outlined">download</span>
+        Export Full Report (PDF)
+      </button>
+    </div>
+
+    <div class="section-title" style="margin-top: 20px;">Training Engagement</div>
+    <div class="card">
+      <h3 style="margin-top: 0; color: #ccc;">Top 3 Videos (Monthly)</h3>
+      <ul style="list-style-type: none; padding: 0;">
+        <li style="margin-bottom: 10px;">**1. Roof Support Inspection** - <span style="color: var(--primary-gold);">98% Viewed</span></li>
+        <li style="margin-bottom: 10px;">**2. Conveyor Safety Lockouts** - <span style="color: var(--primary-gold);">95% Viewed</span></li>
+        <li style="margin-bottom: 10px;">**3. Gas Leak Protocol** - <span style="color: var(--primary-gold);">92% Viewed</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+    // Set default Chart.js configuration
+    Chart.defaults.color = '#E0E0E0'; // Light text color
+    Chart.defaults.font.family = 'Segoe UI';
+    Chart.defaults.borderColor = '#444444'; // Axis/Grid line color
+
+    // --- 1. BAR CHART: Hazards Reported per Week ---
+    const ctxBar = document.getElementById('hazardsChart').getContext('2d');
+    const hazardsChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Hazards',
+                data: [14, 9, 17, 12],
+                backgroundColor: 'rgba(255, 193, 7, 0.8)', // Gold
+                borderColor: 'var(--primary-gold)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, grid: { color: '#444' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // --- 2. PIE CHART: Hazard Distribution by Type ---
+    const ctxPie = document.getElementById('distributionChart').getContext('2d');
+    const distributionChart = new Chart(ctxPie, {
+        type: 'pie',
+        data: {
+            labels: ['Roof Fall', 'Equipment', 'Gas Leak', 'PPE'],
+            datasets: [{
+                data: [35, 25, 20, 20],
+                backgroundColor: [
+                    'var(--critical-red)',   // Red
+                    '#3498DB',               // Blue
+                    'var(--warning-amber)',  // Amber
+                    'var(--safe-green)'      // Green
+                ],
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    // --- 3. LINE CHART: Worker Compliance Rate ---
+    const ctxLine = document.getElementById('complianceChart').getContext('2d');
+    const complianceChart = new Chart(ctxLine, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+                label: 'Compliance (%)',
+                data: [90, 95, 92, 98, 97, 99, 94],
+                fill: true,
+                backgroundColor: 'rgba(46, 204, 113, 0.2)', // Light Green Fill
+                borderColor: 'var(--safe-green)', // Green Line
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { min: 80, max: 100, grid: { color: '#444' } },
+                x: { grid: { color: '#444' } }
+            }
+        }
+    });
+
+    // ===============================================
+    // --- 4. REAL-TIME SIMULATION LOGIC ---
+    // ===============================================
+    
+    const totalHazardsElement = document.getElementById('totalHazardsToday');
+    const hazardTableBody = document.getElementById('hazardTableBody');
+    
+    let currentHazardCount = parseInt(totalHazardsElement.textContent);
+    
+    const hazardTypes = ['Gas Leak', 'Roof Integrity Issue', 'Equipment Failure', 'PPE Violation', 'Poor Ventilation'];
+    const workerNames = ['K. Lee', 'R. Sharma', 'P. Kumar', 'E. Jones', 'J. Singh'];
+    const locations = ['Level 1-A', 'Level 2-B', 'Main Shaft 1', 'North Tunnel', 'Ventilation Area'];
+    const severities = ['high', 'medium', 'low'];
+
+    function simulateHazardUpdate() {
+        // --- 1. Update Hazard Count Card ---
+        // Randomly increase or decrease the hazard count slightly
+        const change = Math.random() > 0.5 ? 1 : -1;
+        currentHazardCount = Math.max(0, currentHazardCount + change);
+        totalHazardsElement.textContent = currentHazardCount;
+
+        // --- 2. Update Hazard Table (Simulation: add a new report) ---
+        if (Math.random() > 0.4) { // Only add a new report 60% of the time
+            const type = hazardTypes[Math.floor(Math.random() * hazardTypes.length)];
+            const worker = workerNames[Math.floor(Math.random() * workerNames.length)];
+            const location = locations[Math.floor(Math.random() * locations.length)];
+            const severity = severities[Math.floor(Math.random() * severities.length)];
+            const time = new Date().toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
+
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>${worker}</td>
+                <td>${type}</td>
+                <td>${location}</td>
+                <td><span class="status-badge ${severity}">${severity.charAt(0).toUpperCase() + severity.slice(1)}</span></td>
+                <td>New</td>
+                <td>${time}</td>
+            `;
+            
+            // Add the new report to the top and remove the oldest one
+            hazardTableBody.insertBefore(newRow, hazardTableBody.firstChild);
+            if (hazardTableBody.children.length > 5) {
+                hazardTableBody.removeChild(hazardTableBody.lastChild);
+            }
+        }
+
+        // --- 3. Update Pie Chart (Simulation: shift distribution) ---
+        // Simple shift to show the chart is dynamic
+        distributionChart.data.datasets[0].data[0] += Math.random() * 2 - 1; // +/ - 1
+        distributionChart.data.datasets[0].data[1] += Math.random() * 2 - 1;
+        distributionChart.update();
+    }
+
+    // Run the simulation update every 5 seconds
+    setInterval(simulateHazardUpdate, 5000); 
+
+</script>
+
+</body>
+</html>
